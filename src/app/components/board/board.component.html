@@ -1,0 +1,89 @@
+<div class="container my-4">
+  <h1 class="text-center mb-3">Hundir la Flota</h1>
+  <div *ngIf="!juegoTerminado; else finJuego" class="alert alert-info text-center rounded shadow-sm p-4">
+    <p [ngClass]="{
+      'tocado': mensaje === '¡Tocado!',
+      'agua': mensaje === '¡Agua!',
+      'hundido': mensaje === '¡Barco hundido!'
+      }" class="fs-2 fw-bold">
+      {{ mensaje }}
+    </p>
+    <h3 class="text-primary">{{ esTurnoJugador ? '¡Es tu turno!' : '¡Es el turno del ordenador!' }}</h3>
+  </div>
+
+  <ng-template #finJuego>
+    <p class="alert alert-danger text-center fs-3 p-3 rounded animatedMessage">
+      ¡El juego ha terminado!
+      <span class="fw-bold text-alert" style="color: red; font-style: italic; font-size: xx-large; ">
+        {{ esTurnoJugador ? '¡El ordenador ha ganado!' : '¡Has ganado!'}}
+      </span>
+    </p>
+  </ng-template>
+
+  <div class="row d-flex justify-content-between" style="flex-wrap: nowrap;">
+    <!-- Tablero del Jugador -->
+    <div class="col-auto" style="min-width: 200px;">
+      <h3 class="mb-3 text-primary font-weight-bold text-center">Tablero del Jugador</h3>
+      <div *ngFor="let fila of tableroJugador; let i = index">
+        <div *ngFor="let celda of fila; let j = index" class="celda rounded-0 border" [ngClass]="celda"
+          [class.inactivo]="!esTurnoJugador || juegoTerminado"
+          style="width: 40px; height: 40px; display: inline-block; margin: 1px;">
+        </div>
+      </div>
+    </div>
+
+    <div class="col-auto lista-barcos" style="min-width: 200px; position: relative; top: 20px;  margin-bottom: 30px;">
+      <h4>Lista de barcos <span class="d-block">no hundidos</span> del Jugador</h4>
+      <ul>
+        <li *ngIf="contarBarcosNoHundidosOrdenador().barcosOrdenadorDe4 > 0">Barcos de 4: <span>{{
+            contarBarcosNoHundidosOrdenador().barcosOrdenadorDe4
+            }}</span></li>
+        <li *ngIf="contarBarcosNoHundidosOrdenador().barcosOrdenadorDe3 > 0">Barcos de 3: <span>{{
+            contarBarcosNoHundidosOrdenador().barcosOrdenadorDe3
+            }}</span></li>
+        <li *ngIf="contarBarcosNoHundidosOrdenador().barcosOrdenadorDe2 > 0">Barcos de 2: <span>{{
+            contarBarcosNoHundidosOrdenador().barcosOrdenadorDe2
+            }}</span></li>
+        <li *ngIf="contarBarcosNoHundidosOrdenador().barcosOrdenadorDe1 > 0">Barcos de 1: <span>{{
+            contarBarcosNoHundidosOrdenador().barcosOrdenadorDe1
+            }}</span></li>
+      </ul>
+    </div>
+
+    <!-- Tablero del Ordenador y Lista de Barcos No Hundidos (al lado derecho) -->
+    <div class="col-auto" style="min-width: 200px;">
+      <h3 class="mb-3 text-primary font-weight-bold text-center">Tablero del Ordenador</h3>
+      <div *ngFor="let fila of tableroOrdenador; let i = index">
+        <div *ngFor="let celda of fila; let j = index" class="celda rounded-0 border" [ngClass]="{
+              'agua': celda === 'agua', 
+              'agua_tocado': celda === 'agua_tocado',
+              'barco_tocado': celda === 'barco_tocado',
+              'barco_hundido': celda === 'barco_hundido',
+              'barco_flotando': celda === 'barco_flotando'
+            }" (click)="esTurnoJugador && !juegoTerminado && disparar(i, j)"
+          style="width: 40px; height: 40px; display: inline-block; margin: 1px; cursor: pointer;">
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de Barcos No Hundidos (al lado derecho del tablero del ordenador) -->
+    <div class="col-auto lista-barcos" style="min-width: 200px; position: relative; top: 20px;  margin-bottom: 30px;">
+      <h4>Lista de barcos <span class="d-block">no hundidos</span> del Ordenador</h4>
+      <ul>
+        <li *ngIf="contarBarcosNoHundidos().barcosDe4 > 0">Barcos de 4: <span>{{ contarBarcosNoHundidos().barcosDe4
+            }}</span></li>
+        <li *ngIf="contarBarcosNoHundidos().barcosDe3 > 0">Barcos de 3: <span>{{ contarBarcosNoHundidos().barcosDe3
+            }}</span></li>
+        <li *ngIf="contarBarcosNoHundidos().barcosDe2 > 0">Barcos de 2: <span>{{ contarBarcosNoHundidos().barcosDe2
+            }}</span></li>
+        <li *ngIf="contarBarcosNoHundidos().barcosDe1 > 0">Barcos de 1: <span>{{ contarBarcosNoHundidos().barcosDe1
+            }}</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div *ngIf="this.juegoTerminado" class="mt-4 mb-4 text-center">  
+  <button class="btn btn-lg btn-primary shadow restart-btn" (click)="iniciarNuevoJuego()">
+    Nuevo Juego
+  </button>
+</div>
